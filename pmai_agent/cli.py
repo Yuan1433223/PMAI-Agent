@@ -7,7 +7,7 @@ from contextlib import closing
 from .city_lists import CITY_LISTS
 from .batch import batch_report
 from .business import BusinessPages
-from .leads import collect_business_lead
+from .leads import STAGES, collect_business_lead, saved_leads, setup_leads
 from .prospecting import prospect
 from .lists import city_document, connect, entries, import_list, manual_company
 from .investigation import create, report, run_to_end, setup
@@ -23,8 +23,9 @@ def job_source(values, config):
 
 
 def main(argv=None):
-    if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="pmai")
     parser.add_argument("--db", default="data/app.sqlite3")
     subs = parser.add_subparsers(dest="command", required=True)
@@ -37,6 +38,9 @@ def main(argv=None):
     for name in ("show", "resume"):
         subs.add_parser(name).add_argument("run", type=int)
     subs.add_parser("summarize").add_argument("runs", type=int, nargs="+")
+    shortlist = subs.add_parser("shortlist", help="以 JSON 读取本地求职清单")
+    shortlist.add_argument("--view", choices=("all", "inbox", "new", *STAGES), default="all")
+    shortlist.add_argument("--limit", type=int, default=20)
     live = subs.add_parser("investigate")
     identity = live.add_mutually_exclusive_group()
     identity.add_argument("--company")
@@ -76,6 +80,15 @@ def main(argv=None):
             elif args.command == "summarize":
                 setup(db)
                 result = batch_report(db, args.runs)
+            elif args.command == "shortlist":
+                if not 1 <= args.limit <= 100:
+                    raise ValueError("清单读取上限为 1 至 100")
+                setup(db)
+                setup_leads(db)
+                fields = ("id", "company", "alias", "job_title", "stage", "search_terms", "run", "reason",
+                          "quote", "place_quote", "source_url", "roster_label", "first_seen", "note")
+                result = [{field: item[field] for field in fields}
+                          for item in saved_leads(db, args.view, args.limit)]
             elif args.command == "prospect":
                 result = prospect(db, settings(), city=args.city, keywords=args.keywords, role=args.role,
                                   limit=args.limit, outside_only=args.outside_roster)

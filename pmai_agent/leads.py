@@ -122,7 +122,7 @@ def update_lead(db, lead_id, stage, note):
             raise ValueError("清单条目不存在")
 
 
-def saved_leads(db, view="all"):
+def saved_leads(db, view="all", limit=None):
     conditions = {
         "inbox": "l.stage='pending'",
         "new": "l.reviewed_at IS NULL",
@@ -131,7 +131,7 @@ def saved_leads(db, view="all"):
     if view not in conditions and view not in STAGES:
         raise ValueError("清单筛选条件无效")
     condition = conditions.get(view, "l.stage=?")
-    params = (view,) if view in STAGES else ()
+    params = ((view,) if view in STAGES else ()) + (-1 if limit is None else limit,)
     rows = [dict(row) for row in db.execute(f"""
         SELECT l.*, c.raw_name AS company, o.run, o.reason, o.quote, o.source_url, o.search_terms,
                source.employer_quote AS identity_quote, i.config AS investigation_config, place.quote AS place_quote,
@@ -146,6 +146,7 @@ def saved_leads(db, view="all"):
         LEFT JOIN claims place ON place.run=o.run AND place.url=o.source_url AND place.field='business_place'
         WHERE {condition}
         ORDER BY l.reviewed_at IS NOT NULL, l.id DESC
+        LIMIT ?
     """, params)]
     for row in rows:
         row["alias"] = documented_alias(row["company"], row["identity_quote"])

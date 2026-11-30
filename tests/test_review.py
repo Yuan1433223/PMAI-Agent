@@ -1,6 +1,7 @@
 import json
 import csv
 import io
+import os
 import re
 import subprocess
 import sys
@@ -79,3 +80,15 @@ class Review(unittest.TestCase):
                 self.assertEqual(kept["observations"], 2)
             finally:
                 db.close()
+
+            command = [sys.executable, "-m", "pmai_agent", "--db", str(path)]
+            cli = subprocess.run(command + ["shortlist", "--view", "verified", "--limit", "1"],
+                                 capture_output=True, encoding="utf-8", check=True, timeout=10)
+            items = json.loads(cli.stdout)
+            self.assertEqual([(row["id"], row["stage"], row["note"]) for row in items],
+                             [(company_lead, "verified", "已搜索到岗位")])
+            error = subprocess.run(command + ["show", "999999"], capture_output=True,
+                                   env={**os.environ, "PYTHONIOENCODING": "cp936"}, timeout=10)
+            self.assertEqual(error.returncode, 1)
+            self.assertEqual(error.stdout, b"")
+            self.assertIn("调查不存在", error.stderr.decode("utf-8"))
