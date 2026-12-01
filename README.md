@@ -6,7 +6,7 @@ PMAI-Agent 的目标是做一个免费、开源的求职调查 Agent，帮助大
 
 ## 项目状态
 
-首版支持本地 PDF 名单导入、单家或小批次调查、证据核查、反馈和导出。离线样例无需账户。代码许可证尚待维护者选定。
+首版支持本地 PDF 名单导入、单家或小批次调查、证据核查、反馈和导出。离线样例无需账户。项目按 [MIT 许可证](LICENSE) 开源，欢迎贡献可复现的使用案例、数据源适配和代码。
 
 - [阶段计划与验收](docs/首版实施计划.md)
 - [用户任务与需求](docs/需求.md)
@@ -90,14 +90,12 @@ python -m pmai_agent prospect --city 深圳 --keywords "工业质检 视觉大�
 
 `--role` 用于生成带到招聘软件的搜索词，默认方向为 Agent、大模型应用和 FDE。命令打印网页核查结果和本次新增清单数，保存企业全称、项目原文和城市关联原文；再次找到已有企业会保留核查状态。省略 `--outside-roster` 时也会保存名单内结果；未导入本城名单时标记为“名单未比对”。
 
-## 在 Codex 中使用
+## 在本地 Agent 中使用
 
-用 Codex 打开 `PMAI-Agent` 项目，完成上面的安装后，在对话框输入下面的请求。真实网页调查需要项目根目录的 `.env` 配置。
+完成项目安装后，用本地 Agent 打开 `PMAI-Agent`，在对话框输入下面的请求。
 
 ```text
-$pmai-research 帮我找深圳做视觉大模型和工业质检的企业，把有公开原文的线索存进清单。
+使用 pmai-research 找深圳做视觉大模型和工业质检的企业，把有公开原文的线索存进清单。
 ```
 
-查看上次留下的线索，可以说 `$pmai-research 查看我还没核查的求职线索`。终端也可运行 `pmai shortlist --view inbox --limit 10`，或用当前项目的 Python 解释器执行 `-m pmai_agent shortlist --view inbox --limit 10`。
-
-Skill 和项目代码一起保存，Codex 打开仓库时从 `.agents/skills` 发现它。可用 `$pmai-research 用独立数据库试跑离线演示` 先核对调用流程。[Skill 定义](.agents/skills/pmai-research/SKILL.md)
+Codex 也可输入 `$pmai-research`，Claude Code 可在复制后输入 `/pmai-research`。用“使用 pmai-research 在独立数据库中试跑离线演示”验证入口。真实网页调查使用项目根目录的 `.env`，查询结果可在同一个本地清单中继续跟进。 [各客户端接入方式](docs/本地Skill接入.md) · [Skill 定义](.agents/skills/pmai-research/SKILL.md)

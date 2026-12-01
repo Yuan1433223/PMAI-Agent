@@ -7,3 +7,4 @@ dist/
 data/
 *.sqlite*
 .env
+/.claude/skills/pmai-research/
