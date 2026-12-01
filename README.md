@@ -1,5 +1,14 @@
 # PMAI-Agent
 
+本分支维护 `pmai-research` 本地 Agent Skill，包含完整的 PMAI CLI。主工程在 [`master` 分支](https://github.com/Yuan1433223/PMAI-Agent/tree/master)。
+
+```sh
+git clone --branch skill --single-branch https://github.com/Yuan1433223/PMAI-Agent.git PMAI-Agent-Skill
+cd PMAI-Agent-Skill
+```
+
+完成本地 Python 安装后，按[接入指南](docs/本地Skill接入.md)在 Agent 中试跑离线演示。
+
 PMAI-Agent 的目标是做一个免费、开源的求职调查 Agent，帮助大学生和其他求职者从招聘推荐列表之外发现企业，找到值得自己核查的岗位。首个使用场景是深圳的 Agent 开发、大模型应用和 FDE 机会。
 
 给它一份企业名单、城市、方向和可选的毕业届别，它会在支持的招聘来源逐家查找材料，区分有招聘依据、待确认和明确不匹配的岗位。求职者可以从每条判断回到原文，看到哪些条件还未知，再决定是否跟进。
